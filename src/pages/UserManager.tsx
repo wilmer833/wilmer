@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useCollection } from '../hooks/useCollection';
-import { User, Role } from '../types';
+import { User, Role, ModuleId } from '../types';
 import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { handleFirestoreError, OperationType } from '../lib/error-handler';
@@ -8,14 +8,33 @@ import {
   Users, 
   UserCheck, 
   UserX, 
-  Shield, 
   Search,
   Mail,
-  ShieldCheck,
-  ShieldAlert,
-  Clock
+  Settings as SettingsIcon,
+  ShoppingCart,
+  FolderSync,
+  IceCream,
+  Package,
+  Tags,
+  LayoutDashboard,
+  BarChart3,
+  User as UserIcon,
+  CheckCircle2,
+  Circle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+
+const MODULES: { id: ModuleId; label: string; icon: any }[] = [
+  { id: 'pos', label: 'Vender', icon: ShoppingCart },
+  { id: 'cash', label: 'Caja', icon: FolderSync },
+  { id: 'products', label: 'Productos', icon: IceCream },
+  { id: 'inventory', label: 'Inventario', icon: Package },
+  { id: 'categories', label: 'Categorías', icon: Tags },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'reports', label: 'Reportes', icon: BarChart3 },
+  { id: 'users', label: 'Usuarios', icon: UserIcon },
+  { id: 'settings', label: 'Configuración', icon: SettingsIcon },
+];
 
 export default function UserManager() {
   const { data: users, loading } = useCollection<User>('users');
@@ -43,6 +62,21 @@ export default function UserManager() {
       });
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${userId}`);
+    }
+  };
+
+  const togglePermission = async (user: User, moduleId: ModuleId) => {
+    try {
+      const currentPermissions = user.permissions || [];
+      const newPermissions = currentPermissions.includes(moduleId)
+        ? currentPermissions.filter(id => id !== moduleId)
+        : [...currentPermissions, moduleId];
+      
+      await updateDoc(doc(db, 'users', user.id), {
+        permissions: newPermissions
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `users/${user.id}`);
     }
   };
 
@@ -87,8 +121,9 @@ export default function UserManager() {
               <tr className="bg-slate-50/50 border-b border-slate-100 text-left">
                 <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Usuario</th>
                 <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Rol Asignado</th>
-                <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Estado</th>
-                <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Acciones</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Permisos de Módulos</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">Estado</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -117,7 +152,7 @@ export default function UserManager() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-xs">
-                      <div className="flex gap-1.5">
+                      <div className="flex flex-col gap-1.5 w-max">
                         {(['Admin', 'Vendedor', 'Caja'] as Role[]).map((role) => {
                            const isCurrent = user.rol === role;
                            return (
@@ -125,19 +160,57 @@ export default function UserManager() {
                                key={role}
                                onClick={() => changeUserRole(user.id, role)}
                                className={`
-                                 px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest transition-all
+                                 px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest transition-all text-left flex items-center justify-between gap-4
                                  ${isCurrent 
                                    ? 'bg-sky-100 text-sky-700 border border-sky-200' 
                                    : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}
                                `}
                              >
                                {role}
+                               {isCurrent && <CheckCircle2 className="w-3 h-3" />}
                              </button>
                            );
                         })}
                       </div>
                     </td>
                     <td className="px-6 py-4">
+                      {user.rol === 'Admin' ? (
+                        <div className="flex items-center gap-2 text-emerald-600 font-bold text-[9px] uppercase tracking-widest bg-emerald-50 px-3 py-2 rounded-lg w-fit">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Acceso Total (Admin)
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-3 gap-1.5 min-w-[120px]">
+                          {MODULES.map((mod) => {
+                            const hasAccess = user.permissions?.includes(mod.id);
+                            return (
+                              <button
+                                key={mod.id}
+                                onClick={() => togglePermission(user, mod.id)}
+                                title={mod.label}
+                                className={`
+                                  flex items-center gap-1.5 p-1.5 rounded transition-all group
+                                  ${hasAccess 
+                                    ? 'bg-emerald-50 text-emerald-600' 
+                                    : 'bg-slate-100/50 text-slate-400 hover:bg-slate-200'}
+                                `}
+                              >
+                                <mod.icon className="w-3 h-3 shrink-0" />
+                                <span className="text-[9px] font-bold uppercase tracking-tight truncate hidden sm:block">
+                                  {mod.label}
+                                </span>
+                                {hasAccess ? (
+                                  <CheckCircle2 className="ml-auto w-2.5 h-2.5 text-emerald-500" />
+                                ) : (
+                                  <Circle className="ml-auto w-2.5 h-2.5 text-slate-200" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-center">
                       <span className={`
                         inline-flex items-center gap-1.5 px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest
                         ${user.isActive 
@@ -148,7 +221,7 @@ export default function UserManager() {
                         {user.isActive ? 'ACTIVO' : 'INACTIVO'}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 text-center">
                       <button
                         onClick={() => toggleUserStatus(user)}
                         className={`

@@ -1,4 +1,5 @@
 export type Role = 'Admin' | 'Vendedor' | 'Caja';
+export type ModuleId = 'pos' | 'cash' | 'products' | 'inventory' | 'categories' | 'dashboard' | 'reports' | 'users' | 'settings';
 
 export interface User {
   id: string;
@@ -7,6 +8,7 @@ export interface User {
   rol: Role;
   isActive: boolean;
   createdAt: string;
+  permissions?: ModuleId[];
 }
 
 export interface Sabor {

@@ -338,61 +338,61 @@ export default function POSPage() {
   };
 
   return (
-    <div className="grid grid-cols-12 gap-4 h-full overflow-hidden">
+    <div className="flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-4 h-full overflow-hidden">
       {/* Products Section */}
-      <section className="col-span-12 lg:col-span-8 flex flex-col space-y-4 overflow-hidden">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 h-auto md:h-20 shrink-0">
-          <div className="bg-white p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Ventas de Turno (COP)</span>
-            <span className="text-xl font-black text-slate-800 tracking-tighter">${stats.salesTotal.toLocaleString('es-CO')}</span>
+      <section className="flex-1 lg:col-span-7 xl:col-span-8 flex flex-col space-y-3 sm:space-y-4 overflow-hidden min-h-0">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 h-auto shrink-0">
+          <div className="bg-white p-2.5 sm:p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center">
+            <span className="text-[8px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest">Ventas Hoy</span>
+            <span className="text-sm sm:text-xl font-black text-slate-800 tracking-tighter">${stats.salesTotal.toLocaleString('es-CO')}</span>
           </div>
-          <div className="bg-white p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Capacidad Stock</span>
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-black text-slate-800">{stats.stockPrc.toFixed(0)}%</span>
-              <div className="flex-1 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+          <div className="bg-white p-2.5 sm:p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center">
+            <span className="text-[8px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest">Stock Disponible</span>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="text-sm sm:text-xl font-black text-slate-800">{stats.stockPrc.toFixed(0)}%</span>
+              <div className="flex-1 bg-slate-100 h-1 sm:h-1.5 rounded-full overflow-hidden">
                 <div className="bg-sky-500 h-full rounded-full" style={{ width: `${stats.stockPrc}%` }}></div>
               </div>
             </div>
           </div>
-          <div className="bg-white p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center cursor-pointer hover:bg-slate-50 transition-all" onClick={() => setShowHistory(true)}>
+          <div className="bg-white p-2.5 sm:p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center cursor-pointer hover:bg-slate-50 transition-all" onClick={() => setShowHistory(true)}>
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pedidos</span>
+              <span className="text-[8px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest">Pedidos</span>
               <History className="w-3 h-3 text-sky-500" />
             </div>
-            <span className="text-xl font-black text-slate-800 tracking-tighter">{stats.ordersCount}</span>
+            <span className="text-sm sm:text-xl font-black text-slate-800 tracking-tighter">{stats.ordersCount}</span>
           </div>
-          <div className="bg-white p-3 border border-slate-200 rounded-xl shadow-sm flex flex-col justify-center relative overflow-hidden">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Activo</span>
-            <span className="text-xl font-black text-emerald-600 tracking-tighter uppercase">Online</span>
+          <div className="hidden sm:flex bg-white p-3 border border-slate-200 rounded-xl shadow-sm flex-col justify-center relative overflow-hidden">
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Canal</span>
+            <span className="text-xl font-black text-emerald-600 tracking-tighter uppercase">Directo</span>
             <IceCream className="absolute -bottom-2 -right-2 w-10 h-10 text-slate-50 opacity-5" />
           </div>
         </div>
 
         <div className="flex-1 bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col overflow-hidden min-h-0">
-          <div className="px-6 py-3 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center bg-slate-50/50 gap-4">
-            <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest shrink-0">Módulo POS: Selección Rápida</h3>
+          <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center bg-slate-50/50 gap-3 sm:gap-4">
+            <h3 className="text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest shrink-0">Selección Rápida</h3>
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-48">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 w-3 h-3" />
                 <input 
                   type="text" 
-                  placeholder="BUSCAR..." 
+                  placeholder="FILTRAR..." 
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded text-[10px] font-bold uppercase tracking-widest focus:ring-1 focus:ring-sky-500 outline-none"
+                  className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-widest focus:ring-1 focus:ring-sky-500 outline-none"
                 />
               </div>
-              <div className="flex gap-1 overflow-x-auto no-scrollbar">
+              <div className="flex gap-1 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                 <button 
                   onClick={() => { setCategory(null); setShowFlavors(false); }}
-                  className={`px-3 py-1.5 rounded text-[10px] font-black uppercase tracking-widest transition-all ${!category && !showFlavors ? 'bg-sky-100 text-sky-700 border border-sky-200' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`px-2.5 py-1.5 rounded text-[9px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${!category && !showFlavors ? 'bg-sky-100 text-sky-700 border border-sky-200' : 'text-slate-400 hover:text-slate-600'}`}
                 >
-                  TODO
+                  TODOS
                 </button>
                 <button 
                   onClick={() => { setShowFlavors(true); setCategory(null); }}
-                  className={`px-3 py-1.5 rounded text-[10px] font-black uppercase tracking-widest transition-all ${showFlavors ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`px-2.5 py-1.5 rounded text-[9px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${showFlavors ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'text-slate-400 hover:text-slate-600'}`}
                 >
                   SABORES
                 </button>
@@ -400,7 +400,7 @@ export default function POSPage() {
                   <button 
                     key={cat.id}
                     onClick={() => { setCategory(cat.nombre); setShowFlavors(false); }}
-                    className={`px-3 py-1.5 rounded text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${category === cat.nombre ? 'bg-sky-100 text-sky-700 border border-sky-200' : 'text-slate-400 hover:text-slate-600'}`}
+                    className={`px-2.5 py-1.5 rounded text-[9px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${category === cat.nombre ? 'bg-sky-100 text-sky-700 border border-sky-200' : 'text-slate-400 hover:text-slate-600'}`}
                   >
                     {cat.nombre}
                   </button>
@@ -409,57 +409,56 @@ export default function POSPage() {
             </div>
           </div>
 
-          <div className="flex-1 p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto custom-scrollbar min-h-0">
+          <div className="flex-1 p-2 sm:p-4 grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 overflow-y-auto custom-scrollbar min-h-0">
             {showFlavors ? (
               filteredFlavors.map(flavor => (
                 <motion.button
                   key={flavor.id}
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => addToCart(flavor, 'flavor')}
                   disabled={!activeSession}
-                  className="group bg-slate-100/50 border border-slate-200 rounded-lg p-2 text-center hover:border-indigo-500 hover:shadow-md transition-all flex flex-col items-center relative"
+                  className="group bg-white border border-slate-100 rounded-xl p-2 text-center hover:border-indigo-400 hover:shadow-lg transition-all flex flex-col items-center relative"
                 >
-                  <div className="w-full h-24 bg-slate-200 rounded-md mb-2 flex items-center justify-center overflow-hidden relative">
+                  <div className="w-full aspect-square sm:h-24 bg-slate-50 rounded-lg mb-2 flex items-center justify-center overflow-hidden relative border border-slate-50 shadow-inner">
                     {flavor.imagen_url ? (
                       <img src={flavor.imagen_url} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                     ) : (
-                      <IceCream className="w-8 h-8 text-slate-400" />
+                      <IceCream className="w-6 h-6 sm:w-8 sm:h-8 text-slate-200" />
                     )}
                     {flavor.stock_peso <= 1500 && (
-                      <div className="absolute top-1 right-1 bg-amber-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow flex items-center gap-1">
+                      <div className="absolute top-1 right-1 bg-amber-500 text-white text-[7px] sm:text-[8px] font-black px-1.5 py-0.5 rounded-full shadow flex items-center gap-1">
                         <AlertTriangle className="w-2 h-2" />
                         LOW
                       </div>
                     )}
                   </div>
-                  <span className="text-[10px] font-black uppercase text-slate-700 tracking-tight leading-tight line-clamp-1">{flavor.nombre}</span>
-                  <span className="text-sm text-indigo-600 font-black mt-1">${flavor.precio_venta || 0}</span>
-                  <span className="text-[9px] text-slate-400 font-bold uppercase">Sabor de Helado</span>
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase text-slate-700 tracking-tight leading-tight line-clamp-2 min-h-[2.5em]">{flavor.nombre}</span>
+                  <span className="text-xs sm:text-sm text-indigo-600 font-black mt-1">${flavor.precio_venta || 0}</span>
                 </motion.button>
               ))
             ) : (
               filteredProducts.map(product => (
                 <motion.button
                   key={product.id}
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => addToCart(product, 'product')}
                   disabled={!activeSession}
                   className={`
-                    group bg-slate-100/50 border border-slate-200 rounded-lg p-2 text-center hover:border-sky-500 hover:shadow-md transition-all flex flex-col items-center relative
+                    group bg-white border border-slate-100 rounded-xl p-2 text-center hover:border-sky-400 hover:shadow-lg transition-all flex flex-col items-center relative
                     ${!activeSession ? 'opacity-50 cursor-not-allowed grayscale' : ''}
                   `}
                 >
-                  <div className="w-full h-24 bg-slate-200 rounded-md mb-2 flex items-center justify-center overflow-hidden relative">
+                  <div className="w-full aspect-square sm:h-24 bg-slate-50 rounded-lg mb-2 flex items-center justify-center overflow-hidden relative border border-slate-50 shadow-inner">
                     {product.imagen_url ? (
                       <img src={product.imagen_url} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                     ) : (
-                      <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <span className="text-[10px] font-black text-slate-200 uppercase tracking-widest px-2">
                         {product.nombre.substring(0, 4)}
-                      </div>
+                      </span>
                     )}
                   </div>
-                  <span className="text-[10px] font-black uppercase text-slate-700 tracking-tight leading-tight line-clamp-1">{product.nombre}</span>
-                  <span className="text-sm text-emerald-600 font-black mt-1">${product.precio_venta}</span>
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase text-slate-700 tracking-tight leading-tight line-clamp-2 min-h-[2.5em]">{product.nombre}</span>
+                  <span className="text-xs sm:text-sm text-emerald-600 font-black mt-1">${product.precio_venta}</span>
                 </motion.button>
               ))
             )}
@@ -468,8 +467,8 @@ export default function POSPage() {
       </section>
 
       {/* Cart Section */}
-      <section className="col-span-12 lg:col-span-4 flex flex-col overflow-hidden">
-        <div className="flex-1 bg-slate-900 rounded-xl flex flex-col text-white overflow-hidden shadow-2xl border border-slate-800">
+      <section className="lg:col-span-5 xl:col-span-4 flex flex-col lg:h-full lg:overflow-hidden">
+        <div className="flex-1 bg-slate-900 rounded-2xl flex flex-col text-white overflow-hidden shadow-2xl border border-slate-800 min-h-[500px] lg:min-h-0">
           {!activeSession ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
               <div className="bg-rose-500/20 w-16 h-16 rounded-full flex items-center justify-center mb-6 border border-rose-500/30">
@@ -645,7 +644,28 @@ export default function POSPage() {
         </div>
       </section>
 
+      {/* Mobile Checkout Floating Bar */}
+      {cart.length > 0 && (
+        <motion.div 
+          initial={{ y: 100 }}
+          animate={{ y: 0 }}
+          className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 flex items-center justify-between z-40"
+        >
+          <div className="flex flex-col">
+            <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Total Parcial</span>
+            <span className="text-lg font-black text-slate-800 tracking-tighter">${Math.round(cartTotal).toLocaleString('es-CO')}</span>
+          </div>
+          <button 
+            onClick={() => document.getElementById('checkout-anchor')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-6 py-3 bg-emerald-500 text-emerald-950 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-200 flex items-center gap-2"
+          >
+            PAGAR ({cart.reduce((s, i) => s + i.quantity, 0)}) <ArrowRight className="w-4 h-4" />
+          </button>
+        </motion.div>
+      )}
+
       {/* Flavor Selection Modal */}
+      <div id="checkout-anchor" className="h-1 lg:hidden"></div>
       {flavorProduct && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
           <motion.div initial={{scale:0.9, opacity:0}} animate={{scale:1, opacity:1}} className="bg-white rounded-[2rem] w-full max-w-lg overflow-hidden shadow-2xl">

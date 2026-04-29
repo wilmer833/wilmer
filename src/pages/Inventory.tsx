@@ -205,7 +205,7 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase font-black tracking-widest text-slate-400">
@@ -295,8 +295,8 @@ export default function InventoryPage() {
                     exit={{ opacity: 0, height: 0 }}
                     className="bg-indigo-50/10"
                   >
-                    <td colSpan={4} className="px-12 py-4">
-                      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                    <td colSpan={4} className="px-6 sm:px-12 py-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                         {sabores.map(sabor => {
                           const scoops = Math.floor(sabor.stock_peso / BOLAS_WEIGHT);
                           const remaining = sabor.stock_peso % BOLAS_WEIGHT;
@@ -394,12 +394,121 @@ export default function InventoryPage() {
               ))}
             </tbody>
           </table>
-          {filteredInsumos.length === 0 && (
-            <div className="py-20 text-center text-slate-400 italic">
-              No se encontraron insumos
-            </div>
-          )}
         </div>
+
+        {/* Mobile View */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {/* Grouped Flavors Card Mobile */}
+          <div className="p-4 bg-indigo-50/30">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="bg-indigo-500 p-2 rounded-lg text-white shadow-md">
+                  <IceCream className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Sabores (Bolas)</p>
+                  <p className="text-[10px] font-bold text-indigo-600">${totalStockValue.toLocaleString('es-CO')} total</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsSaboresExpanded(!isSaboresExpanded)}
+                className="p-2 bg-white rounded-full border border-indigo-100 shadow-sm"
+              >
+                {isSaboresExpanded ? <ChevronUp className="w-4 h-4 text-indigo-500" /> : <ChevronDown className="w-4 h-4 text-indigo-500" />}
+              </button>
+            </div>
+            
+            <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-indigo-100 mb-3">
+              <span className="text-[9px] font-black text-slate-400 uppercase">Precio sug. bola</span>
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] font-black text-indigo-400">$</span>
+                <input 
+                  type="number" 
+                  defaultValue={globalPrice}
+                  onBlur={(e) => handleUpdateGlobalPrice(Number(e.target.value))}
+                  className="w-16 bg-slate-50 border border-slate-100 rounded px-1.5 py-0.5 text-[10px] font-black text-indigo-600 outline-none"
+                />
+              </div>
+            </div>
+
+            <AnimatePresence>
+              {isSaboresExpanded && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="grid grid-cols-2 gap-2 mt-2"
+                >
+                  {sabores.map(sabor => (
+                    <div key={sabor.id} className="bg-white p-2.5 rounded-xl border border-indigo-50 shadow-sm relative overflow-hidden group">
+                      <span className="text-[9px] font-black text-slate-700 block truncate mb-1">{sabor.nombre}</span>
+                      <div className="flex justify-between items-center text-[9px] font-bold">
+                        <span className="text-slate-400">{Math.round(sabor.stock_peso)}g</span>
+                        <span className="text-indigo-500">{Math.floor(sabor.stock_peso / BOLAS_WEIGHT)}B</span>
+                      </div>
+                      <div className="mt-2 flex gap-1">
+                        <button onClick={() => handleOpenSaborModal(sabor)} className="flex-1 py-1 bg-slate-50 rounded text-slate-400"><Edit2 className="w-3 h-3 mx-auto" /></button>
+                        <button onClick={() => deleteSabor(sabor.id)} className="flex-1 py-1 bg-slate-50 rounded text-slate-400"><Trash2 className="w-3 h-3 mx-auto" /></button>
+                      </div>
+                    </div>
+                  ))}
+                  <button 
+                    onClick={() => handleOpenSaborModal()}
+                    className="aspect-square rounded-xl border-2 border-dashed border-indigo-100 flex items-center justify-center text-indigo-300 hover:text-indigo-500 hover:border-indigo-300 transition-all"
+                  >
+                    <Plus className="w-6 h-6" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Insumos Mobile Cards */}
+          {filteredInsumos.filter(i => i.id !== heladoInsumo?.id).map(insumo => (
+            <div key={insumo.id} className="p-4 flex flex-col gap-3">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-slate-100 p-2 rounded-lg text-slate-400">
+                    <Package className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{insumo.nombre}</h4>
+                    <p className="text-[9px] text-slate-400 uppercase font-bold">Unidad: {insumo.unidad}</p>
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <button onClick={() => handleOpenModal(insumo)} className="p-2 text-slate-400 hover:text-sky-500"><Edit2 className="w-4 h-4" /></button>
+                  <button onClick={() => deleteInsumo(insumo.id)} className="p-2 text-slate-400 hover:text-rose-500"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-slate-50 p-2 rounded-lg">
+                  <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Precio Compra</span>
+                  <span className="text-xs font-black text-slate-700">${insumo.precio_compra.toLocaleString('es-CO')}</span>
+                </div>
+                <div className="bg-slate-50 p-2 rounded-lg relative overflow-hidden">
+                  <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Stock Actual</span>
+                  <span className={`text-xs font-black ${insumo.cantidad_stock < (insumo.unidad === 'g' ? 1000 : 5) ? 'text-rose-500' : 'text-slate-700'}`}>
+                    {Math.round(insumo.cantidad_stock).toLocaleString('es-CO')} {insumo.unidad}
+                  </span>
+                  <div className="absolute bottom-0 left-0 h-1 bg-slate-200 w-full">
+                    <div 
+                      className={`h-full ${insumo.cantidad_stock < (insumo.unidad === 'g' ? 1000 : 5) ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                      style={{ width: `${Math.min(100, (insumo.cantidad_stock / (insumo.unidad === 'g' ? 10000 : 50)) * 100)}%` }}
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {filteredInsumos.length === 0 && (
+          <div className="py-20 text-center text-slate-400 italic font-mono text-[10px] uppercase tracking-widest">
+            No se encontraron insumos registrados
+          </div>
+        )}
       </div>
 
       {/* Modal Sabor */}

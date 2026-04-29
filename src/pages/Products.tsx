@@ -123,28 +123,28 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-black text-slate-800 tracking-tight uppercase">Catálogo de Productos</h1>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Gestión centralizada de recetas y producción</p>
         </div>
-        <div className="flex gap-2">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative w-full sm:w-48">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3 h-3" />
             <input 
               type="text" 
               placeholder="BUSCAR..." 
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded text-[10px] font-bold uppercase tracking-widest focus:ring-1 focus:ring-sky-500 outline-none w-48"
+              className="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded text-[10px] font-bold uppercase tracking-widest focus:ring-1 focus:ring-sky-500 outline-none"
             />
           </div>
           <button 
             onClick={() => handleOpenModal()}
-            className="bg-slate-900 text-white px-5 py-2.5 rounded text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg flex items-center gap-2 active:scale-95"
+            className="w-full sm:w-auto bg-slate-900 text-white px-5 py-2.5 rounded text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95"
           >
             <Plus className="w-4 h-4" />
-            Nuevo Producto
+            <span>Nuevo Producto</span>
           </button>
         </div>
       </header>
@@ -167,7 +167,7 @@ export default function ProductsPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {filteredProducts.map(product => {
           const cost = calculateCost(product.insumos || [], product.max_sabores);
           const totalPrice = product.precio_venta;
@@ -242,15 +242,15 @@ export default function ProductsPage() {
         {isModalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md overflow-hidden">
             <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 50, opacity: 0 }}
+              className="bg-white sm:rounded-[2.5rem] shadow-2xl w-full sm:max-w-4xl h-full sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden"
             >
-              <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white shrink-0">
+              <div className="p-4 sm:p-8 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white shrink-0">
                 <div>
-                  <h2 className="text-2xl font-black tracking-tight uppercase">{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
-                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">Defina ingredientes y configuración de venta</p>
+                  <h2 className="text-lg sm:text-2xl font-black tracking-tight uppercase">{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
+                  <p className="hidden sm:block text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">Defina ingredientes y configuración de venta</p>
                 </div>
                 <button 
                   onClick={() => setIsModalOpen(false)}
@@ -260,8 +260,8 @@ export default function ProductsPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-8 custom-scrollbar">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10">
                   <div className="space-y-6">
                     <div className="space-y-4">
                       <h3 className="text-[10px] font-black text-sky-500 uppercase tracking-[0.2em]">Capa de Información</h3>
@@ -270,11 +270,11 @@ export default function ProductsPage() {
                           <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Nombre del Producto</label>
                           <input name="nombre" defaultValue={editingProduct?.nombre} required placeholder="Nombre comercial..." className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-bold text-slate-800" />
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
                              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Categoría</label>
                              <select name="categoria" defaultValue={editingProduct?.categoria} className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-bold text-slate-800">
-                               <option value="">Seleccionar...</option>
+                               <option value="">Selección...</option>
                                {categories.map(cat => (
                                  <option key={cat.id} value={cat.nombre}>{cat.nombre}</option>
                                ))}
@@ -296,16 +296,16 @@ export default function ProductsPage() {
 
                     <div className="space-y-4 pt-4">
                       <h3 className="text-[10px] font-black text-sky-500 uppercase tracking-[0.2em]">Multimedia</h3>
-                      <div className="flex items-center gap-6 p-6 bg-slate-900 rounded-[2rem] border border-slate-800">
-                        <div className="w-24 h-24 bg-slate-800 rounded-2xl border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                      <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 p-4 sm:p-6 bg-slate-900 rounded-[2rem] border border-slate-800">
+                        <div className="w-16 h-16 sm:w-24 sm:h-24 bg-slate-800 rounded-2xl border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
                           {imagePreview ? (
                             <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                           ) : (
-                            <ImageIcon className="w-8 h-8 text-slate-700" />
+                            <ImageIcon className="w-6 h-6 sm:w-8 sm:h-8 text-slate-700" />
                           )}
                         </div>
-                        <div className="flex-1 space-y-3">
-                          <label className="flex items-center justify-center gap-2 w-full py-3 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white cursor-pointer transition-all">
+                        <div className="flex-1 w-full space-y-3">
+                          <label className="flex items-center justify-center gap-2 w-full py-2.5 sm:py-3 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white cursor-pointer transition-all">
                             <Upload className="w-3 h-3" />
                             Subir Imagen
                             <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />

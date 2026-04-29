@@ -10,7 +10,10 @@ import {
   Archive,
   ArrowUpRight,
   ArrowDownRight,
-  Snowflake
+  Snowflake,
+  ChefHat,
+  BarChart3,
+  CheckCircle2
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { 
@@ -36,7 +39,7 @@ export default function DashboardPage() {
     const todaySales = sales.filter(s => s.fecha.startsWith(today));
     const totalToday = todaySales.reduce((acc, s) => acc + s.total, 0);
 
-    // Calculate Costs using real recipes when possible
+    // Calculate Costs using real recipes
     const costOfTodaySales = todaySales.reduce((acc, s) => {
       return acc + s.detalle.reduce((dAcc, d) => {
         const prod = products.find(p => p.id === d.producto_id);
@@ -54,9 +57,7 @@ export default function DashboardPage() {
           unitCost = insumosCost + (prod.precio_bola || 0);
         }
         
-        // Fallback to 40% if no recipe
         if (unitCost === 0) unitCost = prod.precio_venta * 0.4;
-        
         return dAcc + (unitCost * d.cantidad);
       }, 0);
     }, 0);
@@ -75,10 +76,9 @@ export default function DashboardPage() {
       orderCount: todaySales.length,
       profitMargin: totalToday ? (profitToday / totalToday) * 100 : 0
     };
-  }, [sales, products, waste]);
+  }, [sales, products, waste, insumos]);
 
   const chartData = useMemo(() => {
-    // Last 7 days
     const days = [...Array(7)].map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
@@ -90,6 +90,7 @@ export default function DashboardPage() {
       return {
         name: day.split('-').slice(1).join('/'),
         ventas: daySales.reduce((acc, s) => acc + s.total, 0),
+        pedidos: daySales.length
       };
     });
   }, [sales]);
@@ -105,122 +106,186 @@ export default function DashboardPage() {
     return [...lowStock];
   }, [insumos]);
 
+  const topProducts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    sales.forEach(s => s.detalle.forEach(d => {
+      counts[d.producto_nombre] = (counts[d.producto_nombre] || 0) + d.cantidad;
+    }));
+    return Object.entries(counts)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 5);
+  }, [sales]);
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-black text-slate-800 tracking-tight uppercase">Modo Gerente</h1>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Resumen de Operaciones</p>
+          <h1 className="text-xl font-black text-slate-800 tracking-tight uppercase">Dashboard Directivo</h1>
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Paraíso Ártico • Resumen Operativo</p>
         </div>
-        <div className="flex bg-slate-200/50 rounded-lg p-1">
-          <button className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest bg-white text-slate-900 rounded shadow-sm">Hoy</button>
-          <button className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-700">Semana</button>
-          <button className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-700">Mes</button>
+        <div className="flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+          <button className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white rounded-lg shadow-md transition-all">Reporte Hoy</button>
+          <button className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-800 transition-colors">Histórico</button>
         </div>
       </header>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Metrics Row - Optimized for Tablet Density */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <MetricCard 
-          title="Ganancia Diaria" 
-          value={`$${stats.totalToday.toLocaleString()}`}
-          trend="+12%"
+          title="Ventas de Hoy" 
+          value={`$${stats.totalToday.toLocaleString('es-CO')}`}
+          trend="+12.4%"
           trendUp={true}
           icon={DollarSign}
           color="sky"
         />
         <MetricCard 
-          title="Meta de Ventas" 
+          title="Margen Operativo" 
           value={`${stats.profitMargin.toFixed(0)}%`}
-          trend={`+${(stats.profitMargin/2).toFixed(1)}%`}
+          trend={`${stats.profitToday > 0 ? '+' : ''}$${stats.profitToday.toLocaleString('es-CO')}`}
           trendUp={stats.profitToday > 0}
           icon={TrendingUp}
           color="emerald"
           showProgress={true}
         />
         <MetricCard 
-          title="Total Mermas" 
-          value={`$${stats.wasteToday.toLocaleString()}`}
-          trend="5 unidades"
+          title="Merma Proyectada" 
+          value={`$${stats.wasteToday.toLocaleString('es-CO')}`}
+          trend="Impacto < 2%"
           trendUp={false}
           icon={Archive}
           color="rose"
         />
         <MetricCard 
-          title="Transacciones" 
-          value={stats.orderCount.toString()}
-          trend={`$${(stats.totalToday / (stats.orderCount || 1)).toFixed(2)} avg`}
+          title="Ticket Promedio" 
+          value={`$${(stats.totalToday / (stats.orderCount || 1)).toLocaleString('es-CO')}`}
+          trend={`${stats.orderCount} ord`}
           trendUp={true}
-          icon={ShoppingCart}
+          icon={ArrowUpRight}
           color="slate"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Sales Chart */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
-          <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tendencia de Ventas</h3>
-            <div className="flex items-center gap-2 text-[10px] font-black text-sky-600 uppercase tracking-widest">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-              Ventas Brutas
+        {/* Main Chart Section */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+              <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Actividad de Heladería (7 Días)</h3>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5 text-[9px] font-black text-sky-600 uppercase tracking-widest">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                  Ventas
+                </div>
+                <div className="flex items-center gap-1.5 text-[9px] font-black text-emerald-500 uppercase tracking-widest">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  Tickets
+                </div>
+              </div>
+            </div>
+            <div className="p-6 h-80 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.1}/>
+                      <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
+                  <Tooltip 
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontSize: '10px', fontWeight: 'bold' }}
+                  />
+                  <Area type="monotone" dataKey="ventas" stroke="#0ea5e9" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
+                  <Area type="monotone" dataKey="pedidos" stroke="#10b981" strokeWidth={2} fillOpacity={0} />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </div>
-          <div className="p-6 h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
-                <defs>
-                  <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '10px', fontWeight: 'bold' }}
-                />
-                <Area type="monotone" dataKey="ventas" stroke="#0ea5e9" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
-              </AreaChart>
-            </ResponsiveContainer>
+
+          {/* Top Products - Highly Detailed (AppSheet Style) */}
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Top Productos (Demanda)</h3>
+              <BarChart3 className="w-4 h-4 text-slate-300" />
+            </div>
+            <div className="divide-y divide-slate-50">
+              {topProducts.map(([name, count], idx) => (
+                <div key={name} className="px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-black text-slate-300 w-4">#{(idx + 1)}</span>
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">{name}</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Movimiento Alta Rotación</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <div className="text-right">
+                      <p className="text-sm font-black text-slate-700">{count}</p>
+                      <p className="text-[9px] font-bold text-emerald-500 uppercase">Unidades</p>
+                    </div>
+                    <div className="w-24 h-2 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
+                      <div 
+                        className="h-full bg-sky-500" 
+                        style={{ width: `${(count / (topProducts[0][1] as number)) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Alerts & Suggestion */}
-        <div className="lg:col-span-4 space-y-4 flex flex-col">
-          <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex-1">
-            <h3 className="text-[10px] font-black text-slate-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+        {/* Sidebar Widgets */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase mb-5 tracking-widest flex items-center gap-2">
               <AlertTriangle className="w-3 h-3 text-amber-500" />
-              Alertas de Inventario
+              Notificaciones de Stock
             </h3>
-            <div className="space-y-2">
+            <div className="space-y-3">
               {alerts.length > 0 ? alerts.map(alert => (
-                <div key={alert.id} className="flex items-center justify-between p-2.5 bg-rose-50 border-l-4 border-rose-500 rounded text-[10px]">
-                  <span className="font-bold text-slate-700">{alert.message.split('tiene')[0]}</span>
-                  <span className="px-2 py-0.5 bg-rose-200 text-rose-700 rounded font-black">
-                    {alert.message.split('solo')[1]}
-                  </span>
+                <div key={alert.id} className="flex flex-col gap-1 p-3 bg-rose-50/50 border border-rose-100 rounded-xl group hover:bg-rose-50 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black text-slate-700 uppercase">{alert.message.split('tiene')[0]}</span>
+                    <span className="text-[10px] font-black text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">Alerta</span>
+                  </div>
+                  <p className="text-[10px] font-bold text-rose-400">{alert.message}</p>
                 </div>
               )) : (
-                <div className="text-center py-6 text-slate-400 italic text-[10px] font-bold uppercase tracking-widest font-mono">
-                  SISTEMA ESTABLE • SIN ALERTAS
+                <div className="text-center py-12 flex flex-col items-center">
+                  <CheckCircle2 className="w-10 h-10 text-emerald-100 mb-4" />
+                  <div className="text-center space-y-1">
+                    <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Todo en Orden</p>
+                    <p className="text-[9px] text-slate-400 font-bold uppercase">Inventario Optimizado</p>
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-white shadow-xl relative overflow-hidden group">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden group">
             <div className="relative z-10">
-              <h3 className="text-[10px] font-black text-sky-400 uppercase mb-2 tracking-widest">Sugerencia Ártica</h3>
-              <p className="text-xs font-bold leading-relaxed text-slate-300">
-                El stock de Frutilla está bajando rápidamente. Considera programar una producción mañana temprano para evitar quiebres.
+              <div className="flex items-center gap-3 mb-4">
+                <div className="bg-sky-500/20 p-2 rounded-lg">
+                  <ChefHat className="w-5 h-5 text-sky-400" />
+                </div>
+                <div>
+                  <h3 className="text-[10px] font-black text-sky-400 uppercase tracking-widest">Sugerencia Directiva</h3>
+                  <p className="text-[8px] text-slate-500 font-bold uppercase tracking-tighter">Análisis de Tendencias</p>
+                </div>
+              </div>
+              <p className="text-xs font-bold leading-relaxed text-slate-300 mb-6 italic">
+                "La rotación de sabores cítricos ha subido un 15% esta semana. Recomendamos aumentar la preparación de Helado de Limón para el fin de semana."
               </p>
-              <button className="mt-4 w-full py-2 bg-slate-800 hover:bg-slate-700 transition-colors rounded text-[10px] font-black uppercase tracking-widest border border-slate-700">
-                Optimizar Stock
+              <button className="w-full py-3 bg-sky-600 hover:bg-sky-500 transition-all rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-sky-900/50 flex items-center justify-center gap-2">
+                Programar Prep. <ArrowDownRight className="w-3 h-3" />
               </button>
             </div>
-            <Snowflake className="absolute -bottom-6 -right-6 w-24 h-24 text-sky-500/10 rotate-12 group-hover:rotate-45 transition-transform duration-700" />
+            <Snowflake className="absolute -bottom-8 -right-8 w-32 h-32 text-sky-500/5 rotate-12 group-hover:rotate-45 transition-transform duration-1000" />
           </div>
         </div>
       </div>

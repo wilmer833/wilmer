@@ -1,0 +1,190 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function getUserData() {
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userPath) ? get(userPath).data : null;
+    }
+
+    function getUserRole() {
+      let data = getUserData();
+      return data != null ? data.rol : 'none';
+    }
+
+    function isSuperUser() {
+      return isSignedIn() && request.auth.token.email == "willopez93@gmail.com";
+    }
+
+    function isAdmin() {
+      return isSuperUser() || (isSignedIn() && getUserRole() == 'Admin');
+    }
+
+    function isStaff() {
+      return isSuperUser() || (isSignedIn() && getUserRole() in ['Admin', 'Vendedor', 'Caja']);
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'nombre', 'email', 'rol', 'isActive', 'createdAt']) &&
+             data.rol in ['Admin', 'Vendedor', 'Caja'] &&
+             data.isActive is bool &&
+             data.id == request.auth.uid &&
+             data.email is string && data.email.size() <= 100;
+    }
+
+    function isValidSabor(data) {
+      return data.keys().hasAll(['nombre', 'stock_peso', 'unidad', 'ultima_actualizacion']) &&
+             data.nombre is string && data.nombre.size() <= 64 &&
+             data.stock_peso is number &&
+             data.unidad in ['g', 'und'] &&
+             (!data.keys().contains('imagen_url') || data.imagen_url is string);
+    }
+
+    function isValidCategoria(data) {
+      return data.keys().hasAll(['nombre']) &&
+             data.nombre is string && data.nombre.size() <= 64 &&
+             (!data.keys().contains('descripcion') || data.descripcion is string);
+    }
+
+    function isValidCashSession(data) {
+      return data.keys().hasAll(['usuario_id', 'fecha_apertura', 'monto_inicial', 'estado']) &&
+             data.usuario_id is string &&
+             data.monto_inicial >= 0 &&
+             data.estado in ['abierta', 'cerrada'];
+    }
+
+    function isValidInsumo(data) {
+      return data.keys().hasAll(['nombre', 'unidad', 'cantidad_stock', 'precio_compra']) &&
+             data.nombre is string && data.nombre.size() <= 128 &&
+             data.cantidad_stock is number &&
+             data.precio_compra is number;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['nombre', 'categoria', 'precio_venta', 'insumos']) &&
+             data.nombre is string && data.nombre.size() <= 128 &&
+             data.precio_venta >= 0 &&
+             data.insumos is list &&
+             (!data.keys().contains('max_sabores') || data.max_sabores is number) &&
+             (!data.keys().contains('stock') || data.stock is number) &&
+             (!data.keys().contains('precio_bola') || data.precio_bola is number) &&
+             (!data.keys().contains('imagen_url') || data.imagen_url is string);
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll(['usuario_id', 'total', 'fecha', 'detalle', 'metodo_pago']) &&
+             data.usuario_id == request.auth.uid &&
+             data.total >= 0 &&
+             data.metodo_pago in ['Efectivo', 'Transferencia'] &&
+             data.detalle is list && data.detalle.size() > 0;
+    }
+
+    function isValidWaste(data) {
+      return data.keys().hasAll(['fecha', 'producto_id', 'cantidad', 'motivo']) &&
+             data.producto_id is string &&
+             data.cantidad > 0;
+    }
+
+    function isValidInsumoAudit(data) {
+      return data.keys().hasAll(['fecha', 'insumo_id', 'cantidad_real', 'cantidad_sistema', 'diferencia', 'usuario_id']) &&
+             data.usuario_id == request.auth.uid;
+    }
+
+    // --- Collection Routes ---
+
+    match /config/{configId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && userId == request.auth.uid && isValidUser(incoming());
+      allow update: if isAdmin() || (isSignedIn() && userId == request.auth.uid && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['nombre', 'email', 'rol', 'isActive']));
+      allow delete: if isAdmin();
+    }
+
+    match /sabores/{saborId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+      allow update: if isStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['stock_peso', 'ultima_actualizacion', 'imagen_url']);
+    }
+
+    match /categorias/{catId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() && isValidCategoria(incoming());
+    }
+
+    match /cash_sessions/{sessionId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidCashSession(incoming());
+      allow update: if isStaff() && (
+        // Closing the session
+        incoming().diff(existing()).affectedKeys().hasOnly(['fecha_cierre', 'monto_final', 'estado']) ||
+        // Admin correction
+        isAdmin()
+      );
+    }
+
+    match /insumos/{insumoId} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin();
+      // Tiered update for stock
+      allow update: if isStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['cantidad_stock']);
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if isStaff();
+      allow create, update, delete: if isAdmin();
+      allow update: if isStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['stock']);
+    }
+
+    match /insumo_audits/{auditId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidInsumoAudit(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /orders_on_hold/{orderId} {
+      allow read: if isStaff();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /sales/{saleId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidSale(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /waste/{wasteId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidWaste(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}
